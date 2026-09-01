@@ -1,6 +1,6 @@
-# IndieLab Landing Page
+# Indielab Landing Page
 
-A premium, responsive landing page for IndieLab built with React, TypeScript, Tailwind CSS, and Three.js.
+A premium, responsive landing page for Indielab built with React, TypeScript, Tailwind CSS, and Three.js.
 
 ## Features
 

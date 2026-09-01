@@ -41,13 +41,34 @@ const services: Array<{ title: string; description: string; icon: IconComponent;
   },
 ];
 
-const projects = [
+type Project = {
+  category: string;
+  title: string;
+  description: string;
+  result: string;
+  visual: 'monitoring' | 'vending' | 'prototype' | 'ledger';
+  link: string;
+  linkLabel: string;
+};
+
+const projects: Project[] = [
+  {
+    category: 'Fintech',
+    title: 'CatatanAgen',
+    description: 'Digital bookkeeping application for banking agents across BRILink, BNI46, and other agent banking networks.',
+    result: 'Simplified daily transaction recording and reporting for banking agents.',
+    visual: 'ledger',
+    link: 'https://catatanagen.com',
+    linkLabel: 'Visit catatanagen.com',
+  },
   {
     category: 'Industrial IoT',
     title: 'Industrial Monitoring Lite',
     description: 'Real-time machine monitoring platform for operational visibility and predictive maintenance.',
     result: 'Reduced response time to equipment anomalies by 40%.',
     visual: 'monitoring',
+    link: 'mailto:hello@indielab.id?subject=Project%20Inquiry',
+    linkLabel: 'View project',
   },
   {
     category: 'Connected Commerce',
@@ -55,6 +76,8 @@ const projects = [
     description: 'Connected vending infrastructure with cashless payments, remote monitoring, and analytics.',
     result: 'Unified fleet operations across hundreds of endpoints.',
     visual: 'vending',
+    link: 'mailto:hello@indielab.id?subject=Project%20Inquiry',
+    linkLabel: 'View project',
   },
   {
     category: 'Digital Fabrication',
@@ -62,6 +85,8 @@ const projects = [
     description: 'Custom mechanical and electronic prototyping for startups and product teams.',
     result: 'Turned validated concepts into testable hardware in days.',
     visual: 'prototype',
+    link: 'mailto:hello@indielab.id?subject=Project%20Inquiry',
+    linkLabel: 'View project',
   },
 ];
 
@@ -82,13 +107,13 @@ const process = [
 
 function Logo() {
   return (
-    <a href="#top" className="brand" aria-label="IndieLab home">
+    <a href="#top" className="brand" aria-label="Indielab home">
       <span className="brand-mark" aria-hidden="true">
         <span />
         <span />
         <span />
       </span>
-      <span>IndieLab</span>
+      <span>Indielab</span>
     </a>
   );
 }
@@ -173,7 +198,7 @@ function App() {
             <div className="hero-copy reveal is-visible">
               <div className="eyebrow"><span className="status-dot" /> Independent technology studio</div>
               <h1>Building Intelligent Products for the Real World</h1>
-              <p className="hero-description">IndieLab combines AI, IoT, and digital fabrication to transform ideas into connected products, automated systems, and rapid prototypes.</p>
+              <p className="hero-description">Indielab combines AI, IoT, and digital fabrication to transform ideas into connected products, automated systems, and rapid prototypes.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="mailto:hello@indielab.id?subject=Start%20a%20Project">Start a Project <ArrowUpRightIcon /></a>
                 <a className="button button-secondary" href="#projects">View Our Work <ArrowRightIcon /></a>
@@ -217,7 +242,7 @@ function App() {
                     </div>
                     <h3>{service.title}</h3>
                     <p>{service.description}</p>
-                    <a href="mailto:hello@indielab.id?subject=IndieLab%20Services">Explore capability <ArrowUpRightIcon /></a>
+                    <a href="mailto:hello@indielab.id?subject=Indielab%20Services">Explore capability <ArrowUpRightIcon /></a>
                   </article>
                 );
               })}
@@ -261,13 +286,32 @@ function App() {
                         <div className="proto-line proto-line-two" />
                       </div>
                     )}
+                    {project.visual === 'ledger' && (
+                      <div className="ledger-ui">
+                        <div className="ledger-card">
+                          <div className="ledger-header"><i /><span /></div>
+                          <div className="ledger-rows">
+                            {Array.from({ length: 5 }).map((_, i) => <div className="ledger-row" key={i}><i /><i /><i /></div>)}
+                          </div>
+                          <div className="ledger-chart">
+                            {[35, 60, 45, 80, 55, 95, 70].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                   <div className="project-content">
                     <p className="project-category">{project.category}</p>
                     <h3>{project.title}</h3>
                     <p className="project-description">{project.description}</p>
                     <div className="project-result"><span>Outcome</span><p>{project.result}</p></div>
-                    <a href="mailto:hello@indielab.id?subject=Project%20Inquiry">View project <ArrowUpRightIcon /></a>
+                    <a
+                      href={project.link}
+                      target={project.link.startsWith('http') ? '_blank' : undefined}
+                      rel={project.link.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    >
+                      {project.linkLabel} <ArrowUpRightIcon />
+                    </a>
                   </div>
                 </article>
               ))}
@@ -279,7 +323,7 @@ function App() {
           <div className="container">
             <div className="section-heading section-heading-dark reveal">
               <div>
-                <p className="section-kicker">Why IndieLab</p>
+                <p className="section-kicker">Why Indielab</p>
                 <h2>Built by people who understand the whole system.</h2>
               </div>
               <p>We bridge the gap between a promising concept and a dependable product operating in the real world.</p>
@@ -358,7 +402,7 @@ function App() {
           </div>
         </div>
         <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} IndieLab. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Indielab. All rights reserved.</span>
           <span>Built for the real world.</span>
         </div>
       </footer>

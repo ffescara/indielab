@@ -157,6 +157,19 @@ button { font: inherit; }
 .proto-line { position: absolute; width: 280px; border-top: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); }
 .proto-line-one { transform: rotate(38deg); }
 .proto-line-two { transform: rotate(-38deg); }
+.ledger-ui { position: absolute; inset: 0; display: grid; place-items: center; }
+.ledger-card { position: relative; width: min(76%, 520px); padding: 24px; border: 1px solid var(--border-strong); border-radius: 16px; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: 0 30px 70px rgba(15, 23, 42, 0.13); transform: perspective(900px) rotateY(-8deg); }
+.ledger-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.ledger-header i { width: 42px; height: 42px; border-radius: 10px; background: rgba(37, 99, 235, 0.1); }
+.ledger-header span { width: 64px; height: 10px; border-radius: 5px; background: var(--surface-subtle); }
+.ledger-rows { display: flex; flex-direction: column; gap: 9px; }
+.ledger-row { display: flex; align-items: center; gap: 10px; height: 18px; }
+.ledger-row i { height: 18px; border-radius: 5px; background: var(--surface-subtle); }
+.ledger-row i:nth-child(1) { width: 38%; }
+.ledger-row i:nth-child(2) { width: 22%; }
+.ledger-row i:nth-child(3) { width: 14%; background: rgba(37, 99, 235, 0.14); }
+.ledger-chart { display: flex; align-items: flex-end; gap: 8px; height: 70px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.ledger-chart i { flex: 1; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--accent) 55%, transparent); }
 
 .section-dark { background: #0b0e14; color: #f8fafc; }
 .section-heading-dark > p { color: #94a3b8; }
