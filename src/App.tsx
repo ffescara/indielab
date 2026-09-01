@@ -261,7 +261,7 @@ function App() {
             </div>
 
             <div className="projects-list">
-              {projects.map((project, index) => (
+              {projects.map((project) => (
                 <article className="project-card reveal" key={project.title}>
                   <div className={`project-visual project-visual-${project.visual}`} aria-hidden="true">
                     <div className="visual-grid" />
