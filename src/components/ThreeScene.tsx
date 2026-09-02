@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import * as THREE from 'three';
+import type * as THREE from 'three';
 
 function seeded(index: number, salt = 1) {
   const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
@@ -8,28 +8,45 @@ function seeded(index: number, salt = 1) {
 
 export default function ThreeScene() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [supported, setSupported] = useState(true);
+  const [supported, setSupported] = useState(() => window.matchMedia('(max-width: 767px)').matches === false);
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
 
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true }) ?? canvas.getContext('webgl', { alpha: true, antialias: true });
-    if (!gl) {
-      setSupported(false);
-      return;
-    }
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
 
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: !isMobile });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.8));
-    renderer.setClearColor(0x000000, 0);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    mount.appendChild(renderer.domElement);
+    // Defer WebGL setup until the main thread is idle so the Three.js scene
+    // does not compete with first paint and the LCP element.
+    const start = async () => {
+      const isMobile = window.matchMedia('(max-width: 767px)').matches;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const scene = new THREE.Scene();
+      // The 3D hero scene is decorative and heavy; on small screens it dominates
+      // main-thread work (TBT/LCP), so render the CSS fallback and skip three.js.
+      if (isMobile) {
+        if (!cancelled) setSupported(false);
+        return;
+      }
+
+      const THREE = await import('three');
+      if (cancelled) return;
+
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl2', { alpha: true, antialias: true }) ?? canvas.getContext('webgl', { alpha: true, antialias: true });
+      if (!gl) {
+        if (!cancelled) setSupported(false);
+        return;
+      }
+
+      const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: !isMobile });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5));
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      mount.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
     camera.position.set(0, 0.1, 9.2);
 
@@ -164,38 +181,55 @@ export default function ThreeScene() {
       frameId = window.requestAnimationFrame(render);
     };
 
-    if (reducedMotion) {
-      renderer.render(scene, camera);
-    } else {
-      render();
-    }
+      if (reducedMotion) {
+        renderer.render(scene, camera);
+      } else {
+        render();
+      }
 
+      cleanup = () => {
+        window.cancelAnimationFrame(frameId);
+        resizeObserver.disconnect();
+        mount.removeEventListener('pointermove', onPointerMove);
+        mount.removeEventListener('pointerleave', onPointerLeave);
+        nodeGeometry.dispose();
+        nodeMaterial.dispose();
+        secondaryNodeMaterial.dispose();
+        lineGeometry.dispose();
+        lineMaterial.dispose();
+        coreGeometry.dispose();
+        coreMaterial.dispose();
+        ringGeometry.dispose();
+        ringMaterial.dispose();
+        cubeGeometry.dispose();
+        cubeMaterial.dispose();
+        particleGeometry.dispose();
+        particleMaterial.dispose();
+        renderer.dispose();
+        renderer.domElement.remove();
+      };
+    };
+
+    const requestIdle: typeof window.requestIdleCallback | undefined = window.requestIdleCallback?.bind(window);
+    if (requestIdle) {
+      const idleId = requestIdle(start, { timeout: 2000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback?.(idleId);
+        cleanup?.();
+      };
+    }
+    const timerId = window.setTimeout(start, 0);
     return () => {
-      window.cancelAnimationFrame(frameId);
-      resizeObserver.disconnect();
-      mount.removeEventListener('pointermove', onPointerMove);
-      mount.removeEventListener('pointerleave', onPointerLeave);
-      nodeGeometry.dispose();
-      nodeMaterial.dispose();
-      secondaryNodeMaterial.dispose();
-      lineGeometry.dispose();
-      lineMaterial.dispose();
-      coreGeometry.dispose();
-      coreMaterial.dispose();
-      ringGeometry.dispose();
-      ringMaterial.dispose();
-      cubeGeometry.dispose();
-      cubeMaterial.dispose();
-      particleGeometry.dispose();
-      particleMaterial.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
+      cancelled = true;
+      window.clearTimeout(timerId);
+      cleanup?.();
     };
   }, []);
 
   if (!supported) {
     return (
-      <div className="scene-fallback" aria-label="Abstract connected technology network">
+      <div className="scene-fallback" role="img" aria-label="Abstract connected technology network">
         <span className="fallback-orbit fallback-orbit-one" />
         <span className="fallback-orbit fallback-orbit-two" />
         {Array.from({ length: 11 }).map((_, index) => (

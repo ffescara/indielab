@@ -108,13 +108,32 @@ const process = [
 function Logo() {
   return (
     <a href="#top" className="brand" aria-label="Indielab home">
-      <span className="brand-mark" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </span>
+      <img className="brand-logo" src="/logo-32.webp" alt="" aria-hidden="true" />
       <span>Indielab</span>
     </a>
+  );
+}
+
+function HeroScene() {
+  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const updateViewport = (event: MediaQueryListEvent) => setIsDesktop(event.matches);
+
+    setIsDesktop(mediaQuery.matches);
+    mediaQuery.addEventListener('change', updateViewport);
+    return () => mediaQuery.removeEventListener('change', updateViewport);
+  }, []);
+
+  if (!isDesktop) {
+    return null;
+  }
+
+  return (
+    <Suspense fallback={<div className="scene-loading" aria-hidden="true" />}>
+      <ThreeScene />
+    </Suspense>
   );
 }
 
@@ -196,7 +215,7 @@ function App() {
           <div className="hero-glow" aria-hidden="true" />
           <div className="container hero-grid">
             <div className="hero-copy reveal is-visible">
-              <div className="eyebrow"><span className="status-dot" /> Independent technology studio</div>
+              {/* <div className="eyebrow"><span className="status-dot" /> Independent technology studio</div> */}
               <h1>Building Intelligent Products for the Real World</h1>
               <p className="hero-description">Indielab combines AI, IoT, and digital fabrication to transform ideas into connected products, automated systems, and rapid prototypes.</p>
               <div className="hero-actions">
@@ -211,12 +230,10 @@ function App() {
             </div>
 
             <div className="hero-visual reveal is-visible">
-              <div className="scene-label scene-label-ai"><span /> Intelligence</div>
-              <div className="scene-label scene-label-iot"><span /> Connectivity</div>
-              <div className="scene-label scene-label-3d"><span /> Creation</div>
-              <Suspense fallback={<div className="scene-loading" aria-hidden="true" />}>
-                <ThreeScene />
-              </Suspense>
+              <div className="scene-label scene-label-ai desktop-scene-label"><span /> Intelligence</div>
+              <div className="scene-label scene-label-iot desktop-scene-label"><span /> Connectivity</div>
+              <div className="scene-label scene-label-3d desktop-scene-label"><span /> Creation</div>
+              <HeroScene />
             </div>
           </div>
         </section>
