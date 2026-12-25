@@ -45,8 +45,8 @@ export default function Counter({ value, suffix = '', label }: CounterProps) {
   return (
     <div ref={ref} className="metric-card">
       <p className="metric-value">
-        {display}
-        {suffix}
+        <span aria-hidden="true">{display}{suffix}</span>
+        <span className="sr-only">{value}{suffix}</span>
       </p>
       <p className="metric-label">{label}</p>
     </div>

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType, type SVGProps } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type CSSProperties, type SVGProps } from 'react';
+import BookingLink from './components/BookingLink';
 import Counter from './components/Counter';
 import {
   ArrowRightIcon,
@@ -47,8 +48,8 @@ type Project = {
   description: string;
   result: string;
   visual: 'monitoring' | 'vending' | 'prototype' | 'ledger';
-  link: string;
-  linkLabel: string;
+  /** Public URL, when the project has one. Others offer a call instead. */
+  link?: string;
 };
 
 const projects: Project[] = [
@@ -59,7 +60,6 @@ const projects: Project[] = [
     result: 'Simplified daily transaction recording and reporting for banking agents.',
     visual: 'ledger',
     link: 'https://catatanagen.com',
-    linkLabel: 'Visit catatanagen.com',
   },
   {
     category: 'Industrial IoT',
@@ -67,8 +67,6 @@ const projects: Project[] = [
     description: 'Real-time machine monitoring platform for operational visibility and predictive maintenance.',
     result: 'Reduced response time to equipment anomalies by 40%.',
     visual: 'monitoring',
-    link: 'mailto:hello@indielab.id?subject=Project%20Inquiry',
-    linkLabel: 'View project',
   },
   {
     category: 'Connected Commerce',
@@ -76,8 +74,6 @@ const projects: Project[] = [
     description: 'Connected vending infrastructure with cashless payments, remote monitoring, and analytics.',
     result: 'Unified fleet operations across hundreds of endpoints.',
     visual: 'vending',
-    link: 'mailto:hello@indielab.id?subject=Project%20Inquiry',
-    linkLabel: 'View project',
   },
   {
     category: 'Digital Fabrication',
@@ -85,8 +81,6 @@ const projects: Project[] = [
     description: 'Custom mechanical and electronic prototyping for startups and product teams.',
     result: 'Turned validated concepts into testable hardware in days.',
     visual: 'prototype',
-    link: 'mailto:hello@indielab.id?subject=Project%20Inquiry',
-    linkLabel: 'View project',
   },
 ];
 
@@ -96,6 +90,8 @@ const advantages: Array<{ title: string; description: string; icon: IconComponen
   { title: 'Real Deployment Experience', description: 'Solutions built for real-world environments.', icon: ShieldIcon },
   { title: 'Scalable Architecture', description: 'Designed for growth and long-term maintenance.', icon: ScaleIcon },
 ];
+
+const navItems = ['Services', 'Projects', 'Process', 'About'];
 
 const process = [
   { number: '01', title: 'Discover', description: 'Understand business challenges and opportunities.' },
@@ -139,15 +135,25 @@ function HeroScene() {
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
 
+  // Sections don't exist yet when the browser first resolves the URL hash.
   useEffect(() => {
-    const savedTheme = localStorage.getItem('indielab-theme');
-    const shouldUseDark = savedTheme === 'dark';
-    setDark(shouldUseDark);
-    document.documentElement.classList.toggle('dark', shouldUseDark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', shouldUseDark ? '#090b10' : '#ffffff');
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -170,7 +176,11 @@ function App() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle('dark', next);
-    localStorage.setItem('indielab-theme', next ? 'dark' : 'light');
+    try {
+      localStorage.setItem('indielab-theme', next ? 'dark' : 'light');
+    } catch {
+      // Storage can be blocked; the theme still applies to this visit.
+    }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next ? '#090b10' : '#ffffff');
   };
 
@@ -183,29 +193,26 @@ function App() {
           <Logo />
 
           <nav className="desktop-nav" aria-label="Primary navigation">
-            <a href="#services">Services</a>
-            <a href="#projects">Projects</a>
-            <a href="#process">Process</a>
-            <a href="#about">About</a>
+            {navItems.map((label) => <a key={label} href={`#${label.toLowerCase()}`}>{label}</a>)}
           </nav>
 
           <div className="header-actions">
             <button className="icon-button theme-button" type="button" onClick={toggleTheme} aria-label={dark ? 'Use light mode' : 'Use dark mode'}>
               {dark ? <SunIcon /> : <MoonIcon />}
             </button>
-            <a className="button button-small button-primary header-cta" href="mailto:hello@indielab.id?subject=Start%20a%20Project">Start a Project</a>
-            <button className="icon-button menu-button" type="button" onClick={() => setMenuOpen((value) => !value)} aria-label="Toggle navigation" aria-expanded={menuOpen}>
+            <BookingLink className="button button-small button-primary header-cta">Start a Project</BookingLink>
+            <button ref={menuButtonRef} className="icon-button menu-button" type="button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="mobile-menu">
               {menuOpen ? <CloseIcon /> : <MenuIcon />}
             </button>
           </div>
         </div>
 
-        <div className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}>
+        <div id="mobile-menu" className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}>
           <nav className="container" aria-label="Mobile navigation">
-            {['Services', 'Projects', 'Process', 'About'].map((label) => (
+            {navItems.map((label) => (
               <a key={label} href={`#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a>
             ))}
-            <a className="button button-primary" href="mailto:hello@indielab.id?subject=Start%20a%20Project">Start a Project</a>
+            <BookingLink className="button button-primary" onOpen={() => setMenuOpen(false)}>Start a Project</BookingLink>
           </nav>
         </div>
       </header>
@@ -219,7 +226,7 @@ function App() {
               <h1>Building Intelligent Products for the Real World</h1>
               <p className="hero-description">Indielab combines AI, IoT, and digital fabrication to transform ideas into connected products, automated systems, and rapid prototypes.</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="mailto:hello@indielab.id?subject=Start%20a%20Project">Start a Project <ArrowUpRightIcon /></a>
+                <BookingLink className="button button-primary">Start a Project <ArrowUpRightIcon /></BookingLink>
                 <a className="button button-secondary" href="#projects">View Our Work <ArrowRightIcon /></a>
               </div>
               <div className="hero-proof" aria-label="Core capabilities">
@@ -252,14 +259,14 @@ function App() {
               {services.map((service, index) => {
                 const Icon = service.icon;
                 return (
-                  <article className="service-card reveal" style={{ transitionDelay: `${index * 80}ms` }} key={service.title}>
+                  <article className="service-card reveal" style={{ '--reveal-delay': `${index * 80}ms` } as CSSProperties} key={service.title}>
                     <div className="service-card-top">
                       <div className="icon-box"><Icon /></div>
                       <span>{service.number}</span>
                     </div>
                     <h3>{service.title}</h3>
                     <p>{service.description}</p>
-                    <a href="mailto:hello@indielab.id?subject=Indielab%20Services">Explore capability <ArrowUpRightIcon /></a>
+                    <BookingLink>Discuss {service.title} <ArrowUpRightIcon /></BookingLink>
                   </article>
                 );
               })}
@@ -322,13 +329,13 @@ function App() {
                     <h3>{project.title}</h3>
                     <p className="project-description">{project.description}</p>
                     <div className="project-result"><span>Outcome</span><p>{project.result}</p></div>
-                    <a
-                      href={project.link}
-                      target={project.link.startsWith('http') ? '_blank' : undefined}
-                      rel={project.link.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    >
-                      {project.linkLabel} <ArrowUpRightIcon />
-                    </a>
+                    {project.link ? (
+                      <a href={project.link} target="_blank" rel="noopener noreferrer">
+                        Visit {new URL(project.link).hostname} <ArrowUpRightIcon />
+                      </a>
+                    ) : (
+                      <BookingLink>Discuss a similar project <ArrowUpRightIcon /></BookingLink>
+                    )}
                   </div>
                 </article>
               ))}
@@ -350,7 +357,7 @@ function App() {
               {advantages.map((advantage, index) => {
                 const Icon = advantage.icon;
                 return (
-                  <article className="advantage-card reveal" style={{ transitionDelay: `${index * 70}ms` }} key={advantage.title}>
+                  <article className="advantage-card reveal" style={{ '--reveal-delay': `${index * 70}ms` } as CSSProperties} key={advantage.title}>
                     <Icon />
                     <h3>{advantage.title}</h3>
                     <p>{advantage.description}</p>
@@ -367,12 +374,12 @@ function App() {
               <p className="section-kicker">How we work</p>
               <h2>A clear path from ambiguity to impact.</h2>
               <p>Every engagement is structured to reduce technical risk early and keep progress visible from concept through deployment.</p>
-              <a className="text-link" href="mailto:hello@indielab.id?subject=Discuss%20a%20Project">Discuss your project <ArrowUpRightIcon /></a>
+              <BookingLink className="text-link">Discuss your project <ArrowUpRightIcon /></BookingLink>
             </div>
 
             <div className="timeline">
               {process.map((step, index) => (
-                <article className="timeline-step reveal" style={{ transitionDelay: `${index * 65}ms` }} key={step.title}>
+                <article className="timeline-step reveal" style={{ '--reveal-delay': `${index * 65}ms` } as CSSProperties} key={step.title}>
                   <span className="timeline-number">{step.number}</span>
                   <div><h3>{step.title}</h3><p>{step.description}</p></div>
                 </article>
@@ -400,7 +407,7 @@ function App() {
                 <p className="section-kicker">Start a conversation</p>
                 <h2>Let's Build Something Meaningful</h2>
                 <p>From AI-powered software to connected devices and physical prototypes.</p>
-                <a className="button button-light" href="mailto:hello@indielab.id?subject=Schedule%20a%20Consultation">Schedule a Consultation <ArrowUpRightIcon /></a>
+                <BookingLink className="button button-light">Schedule a Consultation <ArrowUpRightIcon /></BookingLink>
               </div>
             </div>
           </div>
@@ -414,8 +421,8 @@ function App() {
             <p>Intelligence, connectivity, and creation—engineered into products that work.</p>
           </div>
           <div className="footer-links">
-            <div><p>Explore</p><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a></div>
-            <div><p>Contact</p><a href="mailto:hello@indielab.id">hello@indielab.id</a><span>Indonesia</span></div>
+            <div><p>Explore</p><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#process">Process</a></div>
+            <div><p>Contact</p><BookingLink>Book a call</BookingLink><a href="mailto:hello@indielab.id">hello@indielab.id</a><span>Indonesia</span></div>
           </div>
         </div>
         <div className="container footer-bottom">

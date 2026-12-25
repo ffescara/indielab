@@ -30,7 +30,29 @@ export default function ThreeScene() {
         return;
       }
 
-      const THREE = await import('three');
+      // Destructured so the bundler can drop the parts of three.js we don't use.
+      const {
+        BoxGeometry,
+        BufferAttribute,
+        BufferGeometry,
+        Float32BufferAttribute,
+        Group,
+        IcosahedronGeometry,
+        LineBasicMaterial,
+        LineSegments,
+        Mesh,
+        MeshBasicMaterial,
+        PerspectiveCamera,
+        Points,
+        PointsMaterial,
+        Scene,
+        SphereGeometry,
+        TorusGeometry,
+        Vector2,
+        Vector3,
+        WebGLRenderer,
+        SRGBColorSpace,
+      } = await import('three');
       if (cancelled) return;
 
       const canvas = document.createElement('canvas');
@@ -40,42 +62,42 @@ export default function ThreeScene() {
         return;
       }
 
-      const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: !isMobile });
+      const renderer = new WebGLRenderer({ canvas, context: gl, alpha: true, antialias: !isMobile });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.5));
       renderer.setClearColor(0x000000, 0);
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.outputColorSpace = SRGBColorSpace;
       mount.appendChild(renderer.domElement);
 
-      const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      const scene = new Scene();
+    const camera = new PerspectiveCamera(42, 1, 0.1, 100);
     camera.position.set(0, 0.1, 9.2);
 
-    const root = new THREE.Group();
+    const root = new Group();
     root.rotation.set(-0.08, -0.25, 0.02);
     scene.add(root);
 
-    const nodeGroup = new THREE.Group();
+    const nodeGroup = new Group();
     root.add(nodeGroup);
 
     const nodeCount = isMobile ? 18 : 30;
     const nodePositions: THREE.Vector3[] = [];
     const nodeMeshes: THREE.Mesh[] = [];
-    const nodeGeometry = new THREE.SphereGeometry(isMobile ? 0.045 : 0.055, 12, 12);
-    const nodeMaterial = new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.82 });
-    const secondaryNodeMaterial = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.52 });
+    const nodeGeometry = new SphereGeometry(isMobile ? 0.045 : 0.055, 12, 12);
+    const nodeMaterial = new MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.82 });
+    const secondaryNodeMaterial = new MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.52 });
 
     for (let i = 0; i < nodeCount; i += 1) {
       const radius = 1.7 + seeded(i, 2) * 1.2;
       const theta = seeded(i, 3) * Math.PI * 2;
       const phi = Math.acos(2 * seeded(i, 4) - 1);
-      const position = new THREE.Vector3(
+      const position = new Vector3(
         radius * Math.sin(phi) * Math.cos(theta) * 1.18,
         radius * Math.cos(phi) * 0.78,
         radius * Math.sin(phi) * Math.sin(theta) * 0.65,
       );
       nodePositions.push(position);
 
-      const mesh = new THREE.Mesh(nodeGeometry, i % 4 === 0 ? secondaryNodeMaterial : nodeMaterial);
+      const mesh = new Mesh(nodeGeometry, i % 4 === 0 ? secondaryNodeMaterial : nodeMaterial);
       mesh.position.copy(position);
       mesh.scale.setScalar(i % 7 === 0 ? 1.7 : 1);
       mesh.userData.baseY = position.y;
@@ -94,28 +116,28 @@ export default function ThreeScene() {
       }
     }
 
-    const lineGeometry = new THREE.BufferGeometry();
-    lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
-    const lineMaterial = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.26 });
-    const lines = new THREE.LineSegments(lineGeometry, lineMaterial);
+    const lineGeometry = new BufferGeometry();
+    lineGeometry.setAttribute('position', new Float32BufferAttribute(linePositions, 3));
+    const lineMaterial = new LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.26 });
+    const lines = new LineSegments(lineGeometry, lineMaterial);
     nodeGroup.add(lines);
 
-    const coreGeometry = new THREE.IcosahedronGeometry(1.15, 1);
-    const coreMaterial = new THREE.MeshBasicMaterial({ color: 0x2563eb, wireframe: true, transparent: true, opacity: 0.17 });
-    const core = new THREE.Mesh(coreGeometry, coreMaterial);
+    const coreGeometry = new IcosahedronGeometry(1.15, 1);
+    const coreMaterial = new MeshBasicMaterial({ color: 0x2563eb, wireframe: true, transparent: true, opacity: 0.17 });
+    const core = new Mesh(coreGeometry, coreMaterial);
     core.position.set(0.25, 0, -0.2);
     root.add(core);
 
-    const ringGeometry = new THREE.TorusGeometry(1.72, 0.012, 6, 110);
-    const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x64748b, wireframe: true, transparent: true, opacity: 0.24 });
-    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+    const ringGeometry = new TorusGeometry(1.72, 0.012, 6, 110);
+    const ringMaterial = new MeshBasicMaterial({ color: 0x64748b, wireframe: true, transparent: true, opacity: 0.24 });
+    const ring = new Mesh(ringGeometry, ringMaterial);
     ring.rotation.set(1.15, 0.2, 0.4);
     ring.position.set(0.2, 0, -0.35);
     root.add(ring);
 
-    const cubeGeometry = new THREE.BoxGeometry(0.82, 0.82, 0.82, 2, 2, 2);
-    const cubeMaterial = new THREE.MeshBasicMaterial({ color: 0x2563eb, wireframe: true, transparent: true, opacity: 0.2 });
-    const cube = new THREE.Mesh(cubeGeometry, cubeMaterial);
+    const cubeGeometry = new BoxGeometry(0.82, 0.82, 0.82, 2, 2, 2);
+    const cubeMaterial = new MeshBasicMaterial({ color: 0x2563eb, wireframe: true, transparent: true, opacity: 0.2 });
+    const cube = new Mesh(cubeGeometry, cubeMaterial);
     cube.position.set(2.55, -1.55, 0.25);
     cube.rotation.set(0.55, 0.8, 0.2);
     root.add(cube);
@@ -127,14 +149,14 @@ export default function ThreeScene() {
       particleArray[i * 3 + 1] = (seeded(i, 9) - 0.5) * 5.8;
       particleArray[i * 3 + 2] = (seeded(i, 10) - 0.5) * 3.5;
     }
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particleArray, 3));
-    const particleMaterial = new THREE.PointsMaterial({ color: 0x2563eb, size: 0.022, transparent: true, opacity: 0.34, sizeAttenuation: true });
-    const particles = new THREE.Points(particleGeometry, particleMaterial);
+    const particleGeometry = new BufferGeometry();
+    particleGeometry.setAttribute('position', new BufferAttribute(particleArray, 3));
+    const particleMaterial = new PointsMaterial({ color: 0x2563eb, size: 0.022, transparent: true, opacity: 0.34, sizeAttenuation: true });
+    const particles = new Points(particleGeometry, particleMaterial);
     root.add(particles);
 
-    const pointer = new THREE.Vector2(0, 0);
-    const pointerTarget = new THREE.Vector2(0, 0);
+    const pointer = new Vector2(0, 0);
+    const pointerTarget = new Vector2(0, 0);
     const onPointerMove = (event: PointerEvent) => {
       if (isMobile) return;
       const rect = mount.getBoundingClientRect();
@@ -151,16 +173,21 @@ export default function ThreeScene() {
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      // Resizing clears the canvas, so repaint even when the loop is not running.
+      renderer.render(scene, camera);
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(mount);
     resize();
 
-    const clock = new THREE.Clock();
     let frameId = 0;
+    let time = 0;
+    let lastFrame = 0;
 
-    const render = () => {
-      const time = clock.getElapsedTime();
+    const render = (now: number) => {
+      // Clamp the step so the scene resumes smoothly after being paused.
+      time += Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
       pointer.lerp(pointerTarget, 0.035);
       root.rotation.y = -0.25 + time * 0.018 + pointer.x * 0.025;
       root.rotation.x = -0.08 + pointer.y * 0.055;
@@ -181,15 +208,17 @@ export default function ThreeScene() {
       frameId = window.requestAnimationFrame(render);
     };
 
-      if (reducedMotion) {
-        renderer.render(scene, camera);
-      } else {
-        render();
-      }
+      // Only animate while the hero is on screen. rAF already stops in hidden tabs.
+      const visibilityObserver = new IntersectionObserver(([entry]) => {
+        window.cancelAnimationFrame(frameId);
+        if (entry.isIntersecting && !reducedMotion) frameId = window.requestAnimationFrame(render);
+      });
+      visibilityObserver.observe(mount);
 
       cleanup = () => {
         window.cancelAnimationFrame(frameId);
         resizeObserver.disconnect();
+        visibilityObserver.disconnect();
         mount.removeEventListener('pointermove', onPointerMove);
         mount.removeEventListener('pointerleave', onPointerLeave);
         nodeGeometry.dispose();
@@ -210,16 +239,22 @@ export default function ThreeScene() {
       };
     };
 
+    const run = () => {
+      start().catch(() => {
+        if (!cancelled) setSupported(false);
+      });
+    };
+
     const requestIdle: typeof window.requestIdleCallback | undefined = window.requestIdleCallback?.bind(window);
     if (requestIdle) {
-      const idleId = requestIdle(start, { timeout: 2000 });
+      const idleId = requestIdle(run, { timeout: 2000 });
       return () => {
         cancelled = true;
         window.cancelIdleCallback?.(idleId);
         cleanup?.();
       };
     }
-    const timerId = window.setTimeout(start, 0);
+    const timerId = window.setTimeout(run, 0);
     return () => {
       cancelled = true;
       window.clearTimeout(timerId);

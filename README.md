@@ -31,6 +31,7 @@ npm run preview
 ## Customize
 
 - Page content: `src/App.tsx`
+- Booking (Cal.com account): `BOOKING_PATH` in `src/lib/booking.ts`
 - Three.js scene: `src/components/ThreeScene.tsx`
 - Design system and responsive styles: `src/index.css`
 - SEO metadata: `index.html`
