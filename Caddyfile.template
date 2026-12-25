@@ -1,0 +1,69 @@
+# Replaces Railpack's default Caddyfile for static sites (used by the Dokploy deploy).
+# Keep the headers in step with public/_headers, which Caddy does not read.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	log {
+		format json
+	}
+
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:{$PORT:80} {
+	log {
+		format json
+	}
+
+	respond /health 200
+
+	root * {{.DIST_DIR}}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	# Vite fingerprints these names, so a given URL never changes content.
+	# The file check keeps a missing asset from being cached for a year.
+	@assets {
+		path /assets/*
+		file
+	}
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	@images {
+		path *.png *.ico *.webp *.avif
+		not path /assets/*
+		file
+	}
+	header @images Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
+
+	@page path / /index.html
+	header @page Cache-Control "public, max-age=0, must-revalidate"
+
+	header /robots.txt Cache-Control "public, max-age=3600"
+
+	encode {
+		gzip
+		zstd
+	}
+
+	handle /assets/* {
+		file_server
+	}
+
+	handle {
+		try_files {path} {path}.html {path}/index.html /index.html
+		file_server {
+			hide .git
+			hide .env*
+		}
+	}
+}
