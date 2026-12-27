@@ -135,7 +135,7 @@ function App() {
     <div id="top" className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
 
-      <SiteHeader home />
+      <SiteHeader current="home" />
 
       <main id="main-content">
         <section className="hero section">
