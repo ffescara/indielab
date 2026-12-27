@@ -45,7 +45,7 @@
 	}
 	header @images Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
 
-	@page path / /index.html /3d-printing /3d-printing/ /blog /blog/*
+	@page path / /index.html /3d-printing /3d-printing/
 	header @page Cache-Control "public, max-age=0, must-revalidate"
 
 	header /robots.txt Cache-Control "public, max-age=3600"

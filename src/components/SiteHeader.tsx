@@ -4,14 +4,9 @@ import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './Icons';
 import Logo from './Logo';
 
 const navItems = ['Services', 'Projects', 'Process', 'About'];
-const pages = [
-  { id: 'prints', label: '3D Prints', href: '/3d-printing/' },
-  { id: 'blog', label: 'Blog', href: '/blog/' },
-];
 
-/** Section links stay in-page on the landing page (`home`); other pages link back to it. */
-export default function SiteHeader({ current }: { current: 'home' | 'prints' | 'blog' }) {
-  const home = current === 'home';
+/** `home` keeps section links in-page; other pages link back to the landing page. */
+export default function SiteHeader({ home = false }: { home?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
@@ -46,7 +41,7 @@ export default function SiteHeader({ current }: { current: 'home' | 'prints' | '
 
         <nav className="desktop-nav" aria-label="Primary navigation">
           {navItems.map((label) => <a key={label} href={`${home ? '' : '/'}#${label.toLowerCase()}`}>{label}</a>)}
-          {pages.map((page) => <a key={page.id} href={page.href} aria-current={page.id === current ? 'page' : undefined}>{page.label}</a>)}
+          <a href="/3d-printing/" aria-current={home ? undefined : 'page'}>3D Prints</a>
         </nav>
 
         <div className="header-actions">
@@ -65,7 +60,7 @@ export default function SiteHeader({ current }: { current: 'home' | 'prints' | '
           {navItems.map((label) => (
             <a key={label} href={`${home ? '' : '/'}#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a>
           ))}
-          {pages.map((page) => <a key={page.id} href={page.href} aria-current={page.id === current ? 'page' : undefined}>{page.label}</a>)}
+          <a href="/3d-printing/" aria-current={home ? undefined : 'page'}>3D Prints</a>
           <BookingLink className="button button-primary" onOpen={() => setMenuOpen(false)}>Start a Project</BookingLink>
         </nav>
       </div>

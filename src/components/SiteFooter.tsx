@@ -12,7 +12,7 @@ export default function SiteFooter({ home = false }: { home?: boolean }) {
           <p>Intelligence, connectivity, and creation—engineered into products that work.</p>
         </div>
         <div className="footer-links">
-          <div><p>Explore</p><a href={`${base}#about`}>About</a><a href={`${base}#services`}>Services</a><a href={`${base}#projects`}>Projects</a><a href={`${base}#process`}>Process</a><a href="/3d-printing/">3D Prints</a><a href="/blog/">Blog</a></div>
+          <div><p>Explore</p><a href={`${base}#about`}>About</a><a href={`${base}#services`}>Services</a><a href={`${base}#projects`}>Projects</a><a href={`${base}#process`}>Process</a><a href="/3d-printing/">3D Prints</a></div>
           <div><p>Contact</p><BookingLink>Book a call</BookingLink><a href="mailto:hello@indielab.id">hello@indielab.id</a><span>Indonesia</span></div>
         </div>
       </div>

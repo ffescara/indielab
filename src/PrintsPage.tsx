@@ -72,7 +72,7 @@ export default function PrintsPage() {
   return (
     <div id="top" className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <SiteHeader current="prints" />
+      <SiteHeader />
 
       <main id="main-content">
         <section className="prints-hero">
