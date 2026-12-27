@@ -8,5 +8,8 @@ export default defineConfig({
     target: 'es2022',
     cssMinify: true,
     sourcemap: false,
+    rolldownOptions: {
+      input: { main: 'index.html', prints: '3d-printing/index.html' },
+    },
   },
 });

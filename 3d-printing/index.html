@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      try {
+        if (localStorage.getItem('indielab-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#090b10');
+        }
+      } catch {}
+    </script>
+    <meta
+      name="description"
+      content="3D printing at Indielab: enclosures, gears, brackets, and prototypes."
+    />
+    <meta property="og:title" content="3D Printing Gallery — Indielab" />
+    <meta property="og:description" content="3D printing at Indielab: enclosures, gears, brackets, and prototypes." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Indielab" />
+    <meta property="og:url" content="https://indielab.id/3d-printing/" />
+    <meta property="og:image" content="https://indielab.id/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Indielab — Building Intelligent Products for the Real World" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://indielab.id/3d-printing/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <title>3D Printing Gallery — Indielab</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/prints.tsx"></script>
+  </body>
+</html>

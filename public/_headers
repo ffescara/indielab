@@ -27,5 +27,8 @@
 /
   Cache-Control: public, max-age=0, must-revalidate
 
+/3d-printing/
+  Cache-Control: public, max-age=0, must-revalidate
+
 /robots.txt
   Cache-Control: public, max-age=3600

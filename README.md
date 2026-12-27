@@ -31,6 +31,7 @@ npm run preview
 ## Customize
 
 - Page content: `src/App.tsx`
+- 3D print gallery: add photos to `src/assets/prints/`, details in `src/data/prints.ts`. The labelled sample renders in `samples/` show only while there are no photos.
 - Booking (Cal.com account): `BOOKING_PATH` in `src/lib/booking.ts`
 - Three.js scene: `src/components/ThreeScene.tsx`
 - Design system and responsive styles: `src/index.css`

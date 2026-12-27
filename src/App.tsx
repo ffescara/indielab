@@ -1,27 +1,26 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type CSSProperties, type SVGProps } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType, type CSSProperties, type SVGProps } from 'react';
 import BookingLink from './components/BookingLink';
 import Counter from './components/Counter';
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   BrainIcon,
-  CloseIcon,
   CubeIcon,
   LayersIcon,
-  MenuIcon,
-  MoonIcon,
   NetworkIcon,
   ScaleIcon,
   ShieldIcon,
-  SunIcon,
   ZapIcon,
 } from './components/Icons';
+import SiteFooter from './components/SiteFooter';
+import SiteHeader from './components/SiteHeader';
+import { useReveal } from './lib/useReveal';
 
 const ThreeScene = lazy(() => import('./components/ThreeScene'));
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
-const services: Array<{ title: string; description: string; icon: IconComponent; number: string }> = [
+const services: Array<{ title: string; description: string; icon: IconComponent; number: string; more?: { label: string; href: string } }> = [
   {
     number: '01',
     title: 'AI Development',
@@ -39,6 +38,7 @@ const services: Array<{ title: string; description: string; icon: IconComponent;
     title: '3D Printing & Prototyping',
     description: 'Rapidly transform concepts into functional physical products.',
     icon: CubeIcon,
+    more: { label: 'See 3D printing examples', href: '/3d-printing/' },
   },
 ];
 
@@ -91,8 +91,6 @@ const advantages: Array<{ title: string; description: string; icon: IconComponen
   { title: 'Scalable Architecture', description: 'Designed for growth and long-term maintenance.', icon: ScaleIcon },
 ];
 
-const navItems = ['Services', 'Projects', 'Process', 'About'];
-
 const process = [
   { number: '01', title: 'Discover', description: 'Understand business challenges and opportunities.' },
   { number: '02', title: 'Design', description: 'Create technical architecture and solution plans.' },
@@ -100,15 +98,6 @@ const process = [
   { number: '04', title: 'Deploy', description: 'Launch and validate in production.' },
   { number: '05', title: 'Improve', description: 'Optimize and scale continuously.' },
 ];
-
-function Logo() {
-  return (
-    <a href="#top" className="brand" aria-label="Indielab home">
-      <img className="brand-logo" src="/logo-32.webp" alt="" aria-hidden="true" />
-      <span>Indielab</span>
-    </a>
-  );
-}
 
 function HeroScene() {
   const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches);
@@ -134,88 +123,19 @@ function HeroScene() {
 }
 
 function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
-
   // Sections don't exist yet when the browser first resolves the URL hash.
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setMenuOpen(false);
-      menuButtonRef.current?.focus();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px' },
-    );
-
-    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-
-  const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle('dark', next);
-    try {
-      localStorage.setItem('indielab-theme', next ? 'dark' : 'light');
-    } catch {
-      // Storage can be blocked; the theme still applies to this visit.
-    }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next ? '#090b10' : '#ffffff');
-  };
+  useReveal();
 
   return (
     <div id="top" className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
 
-      <header className="site-header">
-        <div className="container header-inner">
-          <Logo />
-
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            {navItems.map((label) => <a key={label} href={`#${label.toLowerCase()}`}>{label}</a>)}
-          </nav>
-
-          <div className="header-actions">
-            <button className="icon-button theme-button" type="button" onClick={toggleTheme} aria-label={dark ? 'Use light mode' : 'Use dark mode'}>
-              {dark ? <SunIcon /> : <MoonIcon />}
-            </button>
-            <BookingLink className="button button-small button-primary header-cta">Start a Project</BookingLink>
-            <button ref={menuButtonRef} className="icon-button menu-button" type="button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="mobile-menu">
-              {menuOpen ? <CloseIcon /> : <MenuIcon />}
-            </button>
-          </div>
-        </div>
-
-        <div id="mobile-menu" className={`mobile-menu ${menuOpen ? 'is-open' : ''}`}>
-          <nav className="container" aria-label="Mobile navigation">
-            {navItems.map((label) => (
-              <a key={label} href={`#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a>
-            ))}
-            <BookingLink className="button button-primary" onOpen={() => setMenuOpen(false)}>Start a Project</BookingLink>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader home />
 
       <main id="main-content">
         <section className="hero section">
@@ -266,7 +186,11 @@ function App() {
                     </div>
                     <h3>{service.title}</h3>
                     <p>{service.description}</p>
-                    <BookingLink>Discuss {service.title} <ArrowUpRightIcon /></BookingLink>
+                    {service.more ? (
+                      <a href={service.more.href}>{service.more.label} <ArrowRightIcon /></a>
+                    ) : (
+                      <BookingLink>Discuss {service.title} <ArrowUpRightIcon /></BookingLink>
+                    )}
                   </article>
                 );
               })}
@@ -414,22 +338,7 @@ function App() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <div className="container footer-main">
-          <div className="footer-brand">
-            <Logo />
-            <p>Intelligence, connectivity, and creation—engineered into products that work.</p>
-          </div>
-          <div className="footer-links">
-            <div><p>Explore</p><a href="#about">About</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#process">Process</a></div>
-            <div><p>Contact</p><BookingLink>Book a call</BookingLink><a href="mailto:hello@indielab.id">hello@indielab.id</a><span>Indonesia</span></div>
-          </div>
-        </div>
-        <div className="container footer-bottom">
-          <span>© {new Date().getFullYear()} Indielab. All rights reserved.</span>
-          <span>Built for the real world.</span>
-        </div>
-      </footer>
+      <SiteFooter home />
     </div>
   );
 }
