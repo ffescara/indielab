@@ -1,5 +1,6 @@
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { BOOKING_URL, loadBooking, openBooking } from '../lib/booking';
+import Spinner from './Spinner';
 
 type BookingLinkProps = {
   children: ReactNode;
@@ -35,7 +36,8 @@ export default function BookingLink({ children, className, onOpen }: BookingLink
       aria-haspopup="dialog"
       aria-busy={busy || undefined}
     >
-      {children}
+      <span className="booking-label">{children}</span>
+      {busy && <Spinner />}
     </a>
   );
 }

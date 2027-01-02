@@ -5,6 +5,7 @@ import { HeroIsometric, ServiceIsometric } from './components/Isometric';
 import ProjectVisual, { type Visual } from './components/ProjectVisual';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
+import SystemStack from './components/SystemStack';
 
 const services: Array<{ title: string; description: string; art: keyof typeof ServiceIsometric; more?: { label: string; href: string } }> = [
   {
@@ -68,7 +69,6 @@ const projects: Project[] = [
 ];
 
 const advantages = [
-  { title: 'End-to-End Development', description: 'Hardware, software, cloud, and AI under one roof.' },
   { title: 'Rapid Execution', description: 'Move from concept to prototype quickly.' },
   { title: 'Real Deployment Experience', description: 'Solutions built for real-world environments.' },
   { title: 'Scalable Architecture', description: 'Designed for growth and long-term maintenance.' },
@@ -202,8 +202,10 @@ function App() {
           <div className="container about-layout">
             <div className="about-intro">
               <h2>Built by people who understand the whole system.</h2>
-              <p>We bridge the gap between a promising concept and a dependable product operating in the real world.</p>
+              <p>We bridge the gap between a promising concept and a dependable product operating in the real world, with hardware, software, cloud, and AI under one roof.</p>
             </div>
+
+            <SystemStack />
 
             <div className="advantages">
               {advantages.map((advantage) => (

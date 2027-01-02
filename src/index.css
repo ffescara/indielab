@@ -63,7 +63,7 @@ button { font: inherit; }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 .section-dark :focus-visible { outline-color: #93c5fd; }
 .final-cta :focus-visible { outline-color: #fff; }
-a[aria-busy] { cursor: progress; opacity: 0.65; }
+a[aria-busy] { cursor: progress; }
 ::selection { background: rgba(37, 99, 235, 0.18); }
 
 .skip-link { position: fixed; z-index: 100; left: 16px; top: -80px; padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--background); transition: top 180ms var(--ease-out); }
@@ -87,6 +87,11 @@ a[aria-busy] { cursor: progress; opacity: 0.65; }
 .mobile-menu { display: none; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease; }
+.button[aria-busy] { position: relative; }
+.button[aria-busy] .booking-label { opacity: 0; }
+.button .spinner { position: absolute; }
+.spinner { width: 18px; height: 18px; flex: none; animation: spin 800ms linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
 .button:active { transform: scale(0.97); }
 .button-small { min-height: 44px; padding-inline: 18px; font-size: 15px; }
 .button-primary { background: var(--accent); color: #fff; }
@@ -223,10 +228,33 @@ a[aria-busy] { cursor: progress; opacity: 0.65; }
 .timeline p { margin: 0; color: var(--text-soft); line-height: 1.6; }
 
 .section-dark { background: #0b0e14; color: #f8fafc; }
-.about-layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 72px 90px; }
+.about-layout { display: grid; grid-template-columns: 0.8fr 1.2fr; align-items: center; gap: 64px 70px; }
 .about-intro > p { margin-top: 22px; color: #a3aec0; }
-.advantages > div { padding: 20px 0; border-bottom: 1px solid #262b34; }
-.advantages > div:first-child { padding-top: 6px; }
+.system-stack { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 28px; }
+.stack-layer { transition: transform 320ms var(--ease-out), opacity 200ms ease; }
+.stack-layer.is-above { opacity: 0.6; }
+.stack-layer polygon { transition: fill 200ms ease; }
+.stack-slab .iso-top { fill: #253046; }
+.stack-slab .iso-left { fill: #171f2e; }
+.stack-slab .iso-right { fill: #1d2739; }
+.stack-layer.is-active .stack-slab .iso-top { fill: #2f66e6; }
+.stack-layer.is-active .stack-slab .iso-left { fill: #1d46b0; }
+.stack-layer.is-active .stack-slab .iso-right { fill: #2554cc; }
+.stack-art { opacity: 0; transition: opacity 200ms ease; }
+.stack-layer.is-active .stack-art { opacity: 1; }
+.stack-line, .stack-slot { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stack-line { stroke: #a9c5ff; }
+.stack-slot { stroke: #64748b; }
+.stack-fill { fill: #ffffff; }
+.stack-ink { fill: #1e293b; }
+.stack-accent { fill: #7fa6fb; }
+.stack-muted { fill: #c5d1e6; }
+.stack-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.stack-list button { width: 100%; padding: 13px 16px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: inherit; text-align: left; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease; }
+.stack-list button[aria-pressed="true"] { border-color: #2f4f8f; background: #131c2e; }
+.stack-list strong { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.stack-list span { display: block; margin-top: 2px; color: #a3aec0; font-size: 15px; line-height: 1.5; }
+.advantages { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-block: 36px; border-block: 1px solid #262b34; }
 .advantages h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.025em; }
 .advantages p { margin: 0; color: #a3aec0; line-height: 1.6; }
 .metrics { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin: 0; }
@@ -323,6 +351,9 @@ a[aria-busy] { cursor: progress; opacity: 0.65; }
   .visual-note { left: 16px; }
   .project-content { padding: 26px 22px 16px; }
   .metrics { grid-template-columns: 1fr 1fr; }
+  .system-stack, .advantages { grid-template-columns: 1fr; }
+  .advantages { gap: 24px; }
+  .system-stack .iso { max-width: 270px; margin-inline: auto; }
   .final-cta-section { padding: 62px 0 30px; }
   .final-cta { padding: 44px 24px; border-radius: 18px; }
   .final-cta .button { width: 100%; }
@@ -335,4 +366,6 @@ a[aria-busy] { cursor: progress; opacity: 0.65; }
   html { scroll-behavior: auto; }
   .iso-pulse { display: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  /* The only sign that the booking popup is loading, so it still turns, slowly. */
+  .spinner { animation-duration: 2400ms !important; animation-iteration-count: infinite !important; }
 }
