@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import BookingLink from './components/BookingLink';
-import { ArrowRightIcon, ArrowUpRightIcon, CloseIcon } from './components/Icons';
+import { ArrowRightIcon, CloseIcon } from './components/Icons';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
 import { prints, showingSamples, type Print } from './data/prints';
-import { useReveal } from './lib/useReveal';
 
 const specs = (print: Print) => [print.material, print.size].filter(Boolean).join(' · ');
 
@@ -67,7 +66,6 @@ function Lightbox({ index, onChange }: { index: number | null; onChange: (index:
 
 export default function PrintsPage() {
   const [selected, setSelected] = useState<number | null>(null);
-  useReveal();
 
   return (
     <div id="top" className="site-shell">
@@ -90,7 +88,7 @@ export default function PrintsPage() {
           <div className="container">
             <ul className="prints-grid">
               {prints.map((print, index) => (
-                <li className="reveal" key={print.file}>
+                <li key={print.file}>
                   <button className="print-card" type="button" onClick={() => setSelected(index)} aria-haspopup="dialog">
                     <span className="print-photo"><img src={print.thumb} alt="" loading={index < 3 ? 'eager' : 'lazy'} decoding="async" />{showingSamples && <span className="print-tag">Sample render</span>}</span>
                     <span className="print-title">{print.title}</span>
@@ -104,13 +102,10 @@ export default function PrintsPage() {
 
         <section className="section final-cta-section">
           <div className="container">
-            <div className="final-cta reveal">
-              <div className="cta-grid" aria-hidden="true" />
-              <div className="final-cta-content">
-                <h2>Have a part to print?</h2>
-                <p>Bring a 3D file, a sketch, or just the problem it needs to solve.</p>
-                <BookingLink className="button button-light">Discuss your print <ArrowUpRightIcon /></BookingLink>
-              </div>
+            <div className="final-cta">
+              <h2>Have a part to print?</h2>
+              <p>Bring a 3D file, a sketch, or just the problem it needs to solve.</p>
+              <BookingLink className="button button-light">Discuss your print</BookingLink>
             </div>
           </div>
         </section>

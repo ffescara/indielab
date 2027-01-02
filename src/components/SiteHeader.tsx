@@ -48,7 +48,7 @@ export default function SiteHeader({ home = false }: { home?: boolean }) {
           <button className="icon-button theme-button" type="button" onClick={toggleTheme} aria-label={dark ? 'Use light mode' : 'Use dark mode'}>
             {dark ? <SunIcon /> : <MoonIcon />}
           </button>
-          <BookingLink className="button button-small button-primary header-cta">Start a Project</BookingLink>
+          <BookingLink className="button button-small button-primary header-cta">Book a call</BookingLink>
           <button ref={menuButtonRef} className="icon-button menu-button" type="button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="mobile-menu">
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -61,7 +61,7 @@ export default function SiteHeader({ home = false }: { home?: boolean }) {
             <a key={label} href={`${home ? '' : '/'}#${label.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{label}</a>
           ))}
           <a href="/3d-printing/" aria-current={home ? undefined : 'page'}>3D Prints</a>
-          <BookingLink className="button button-primary" onOpen={() => setMenuOpen(false)}>Start a Project</BookingLink>
+          <BookingLink className="button button-primary" onOpen={() => setMenuOpen(false)}>Book a call</BookingLink>
         </nav>
       </div>
     </header>
