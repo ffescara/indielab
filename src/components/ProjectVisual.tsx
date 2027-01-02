@@ -74,7 +74,7 @@ function Vending() {
 }
 
 /** A printed part from the gallery, labelled while the gallery only has sample renders. */
-export function PrintImage({ index }: { index: number }) {
+function PrintImage({ index }: { index: number }) {
   const print = prints[index] ?? prints[0];
   return (
     <div className="print-image">

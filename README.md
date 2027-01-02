@@ -1,10 +1,10 @@
 # Indielab Landing Page
 
-A premium, responsive landing page for Indielab built with React, TypeScript, Tailwind CSS, and Three.js.
+A premium, responsive landing page for Indielab built with React, TypeScript, and Tailwind CSS.
 
 ## Features
 
-- Interactive Three.js network scene with mobile and reduced-motion fallbacks
+- Isometric SVG illustrations that follow the light and dark themes and respect reduced motion
 - Responsive premium layout
 - Light and dark themes
 - Scroll reveal and viewport-triggered metrics
@@ -33,7 +33,7 @@ npm run preview
 - Page content: `src/App.tsx`
 - 3D print gallery: add photos to `src/assets/prints/`, details in `src/data/prints.ts`. The labelled sample renders in `samples/` show only while there are no photos.
 - Booking (Cal.com account): `BOOKING_PATH` in `src/lib/booking.ts`
-- Three.js scene: `src/components/ThreeScene.tsx`
+- Isometric illustrations: `src/components/Isometric.tsx`
 - Design system and responsive styles: `src/index.css`
 - SEO metadata: `index.html`
 

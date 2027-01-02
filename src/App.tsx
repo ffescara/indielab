@@ -1,23 +1,25 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import BookingLink from './components/BookingLink';
 import { ArrowRightIcon, ArrowUpRightIcon } from './components/Icons';
-import ProjectVisual, { PrintImage, type Visual } from './components/ProjectVisual';
+import { HeroIsometric, ServiceIsometric } from './components/Isometric';
+import ProjectVisual, { type Visual } from './components/ProjectVisual';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
 
-const ThreeScene = lazy(() => import('./components/ThreeScene'));
-
-const services: Array<{ title: string; description: string; more?: { label: string; href: string } }> = [
+const services: Array<{ title: string; description: string; art: keyof typeof ServiceIsometric; more?: { label: string; href: string } }> = [
   {
     title: 'AI Development',
+    art: 'ai',
     description: 'Build intelligent applications using machine learning, computer vision, and automation.',
   },
   {
     title: 'IoT Solutions',
+    art: 'iot',
     description: 'Connect devices, collect data, and monitor operations in real time.',
   },
   {
     title: '3D Printing & Prototyping',
+    art: 'printing',
     description: 'Rapidly transform concepts into functional physical products.',
     more: { label: 'See 3D printing examples', href: '/3d-printing/' },
   },
@@ -87,29 +89,6 @@ const process = [
   { title: 'Improve', description: 'Optimize and scale continuously.' },
 ];
 
-function HeroScene() {
-  const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(min-width: 768px)');
-    const updateViewport = (event: MediaQueryListEvent) => setIsDesktop(event.matches);
-
-    setIsDesktop(mediaQuery.matches);
-    mediaQuery.addEventListener('change', updateViewport);
-    return () => mediaQuery.removeEventListener('change', updateViewport);
-  }, []);
-
-  if (!isDesktop) {
-    return null;
-  }
-
-  return (
-    <Suspense fallback={<div className="scene-loading" aria-hidden="true" />}>
-      <ThreeScene />
-    </Suspense>
-  );
-}
-
 function App() {
   // Sections don't exist yet when the browser first resolves the URL hash.
   useEffect(() => {
@@ -136,10 +115,7 @@ function App() {
             </div>
 
             <div className="hero-visual">
-              <div className="scene-label scene-label-ai">Intelligence</div>
-              <div className="scene-label scene-label-iot">Connectivity</div>
-              <div className="scene-label scene-label-3d">Creation</div>
-              <HeroScene />
+              <HeroIsometric />
             </div>
           </div>
         </section>
@@ -152,20 +128,23 @@ function App() {
             </div>
 
             <div className="services-grid">
-              {services.map((service) => (
-                <article className={`service-card ${service.more ? 'service-card-photo' : ''}`} key={service.title}>
-                  {service.more && <PrintImage index={0} />}
-                  <div className="service-copy">
-                    <h3>{service.title}</h3>
-                    <p>{service.description}</p>
-                    {service.more ? (
-                      <a className="text-link" href={service.more.href}>{service.more.label} <ArrowRightIcon /></a>
-                    ) : (
-                      <BookingLink className="text-link">Discuss {service.title}</BookingLink>
-                    )}
-                  </div>
-                </article>
-              ))}
+              {services.map((service) => {
+                const Art = ServiceIsometric[service.art];
+                return (
+                  <article className={`service-card ${service.more ? 'service-card-tall' : ''}`} key={service.title}>
+                    <div className="service-art"><Art /></div>
+                    <div className="service-copy">
+                      <h3>{service.title}</h3>
+                      <p>{service.description}</p>
+                      {service.more ? (
+                        <a className="text-link" href={service.more.href}>{service.more.label} <ArrowRightIcon /></a>
+                      ) : (
+                        <BookingLink className="text-link">Discuss {service.title}</BookingLink>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
