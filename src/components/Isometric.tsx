@@ -7,22 +7,22 @@ import type { ReactNode } from 'react';
 const UNIT = 24;
 const COS = Math.cos(Math.PI / 6);
 
-type Point = [x: number, y: number, z: number];
-type Tone = 'light' | 'blue' | 'dark' | 'card' | 'floor';
+export type Point = [x: number, y: number, z: number];
+type Tone = 'light' | 'blue' | 'dark' | 'card' | 'floor' | 'board' | 'money';
 type At = { x: number; y: number };
 
-const project = ([x, y, z]: Point) => [(x - y) * COS * UNIT, ((x + y) / 2 - z) * UNIT] as const;
-const points = (list: Point[]) => list.map((point) => project(point).map((n) => n.toFixed(1)).join()).join(' ');
-const line = (list: Point[]) => `M${points(list).replaceAll(' ', 'L')}`;
+export const project = ([x, y, z]: Point) => [(x - y) * COS * UNIT, ((x + y) / 2 - z) * UNIT] as const;
+export const points = (list: Point[]) => list.map((point) => project(point).map((n) => n.toFixed(1)).join()).join(' ');
+export const line = (list: Point[]) => `M${points(list).replaceAll(' ', 'L')}`;
 
-const Shape = ({ at, className }: { at: Point[]; className: string }) => <polygon points={points(at)} className={className} />;
+export const Shape = ({ at, className }: { at: Point[]; className: string }) => <polygon points={points(at)} className={className} />;
 
 /** Flat shapes: on the top, on the side facing left (fixed y) and on the side facing right (fixed x). */
-const onTop = (z: number, x: number, y: number, w: number, d: number): Point[] => [[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]];
-const onLeft = (y: number, x: number, z: number, w: number, h: number): Point[] => [[x, y, z], [x + w, y, z], [x + w, y, z + h], [x, y, z + h]];
-const onRight = (x: number, y: number, z: number, d: number, h: number): Point[] => [[x, y, z], [x, y + d, z], [x, y + d, z + h], [x, y, z + h]];
+export const onTop = (z: number, x: number, y: number, w: number, d: number): Point[] => [[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]];
+export const onLeft = (y: number, x: number, z: number, w: number, h: number): Point[] => [[x, y, z], [x + w, y, z], [x + w, y, z + h], [x, y, z + h]];
+export const onRight = (x: number, y: number, z: number, d: number, h: number): Point[] => [[x, y, z], [x, y + d, z], [x, y + d, z + h], [x, y, z + h]];
 
-function Box({ x, y, z = 0, w, d, h, tone = 'light' }: At & { z?: number; w: number; d: number; h: number; tone?: Tone }) {
+export function Box({ x, y, z = 0, w, d, h, tone = 'light' }: At & { z?: number; w: number; d: number; h: number; tone?: Tone }) {
   return (
     <g className={`iso-${tone}`}>
       <Shape className="iso-top" at={onTop(z + h, x, y, w, d)} />
@@ -32,7 +32,7 @@ function Box({ x, y, z = 0, w, d, h, tone = 'light' }: At & { z?: number; w: num
   );
 }
 
-function Vending({ x, y }: At) {
+export function Vending({ x, y, low = false }: At & { low?: boolean }) {
   const front = y + 2.4;
   return (
     <g>
@@ -41,7 +41,7 @@ function Vending({ x, y }: At) {
       {[1.65, 2.75, 3.85].map((z, row) => (
         <g key={z}>
           {[0, 1, 2].map((col) => (
-            <Shape key={col} className={(row + col) % 3 === 0 ? 'iso-warm' : (row + col) % 3 === 1 ? 'iso-ink' : 'iso-accent'} at={onLeft(front, x + 0.38 + col * 0.48, z, 0.34, 0.68)} />
+            <Shape key={col} className={low && row === 1 && col === 1 ? 'iso-empty' : (row + col) % 3 === 0 ? 'iso-warm' : (row + col) % 3 === 1 ? 'iso-ink' : 'iso-accent'} at={onLeft(front, x + 0.38 + col * 0.48, z, 0.34, 0.68)} />
           ))}
           <path className="iso-shelf" d={line([[x + 0.25, front, z - 0.05], [x + 1.85, front, z - 0.05]])} />
         </g>
@@ -111,19 +111,25 @@ function Conveyor({ x, y }: At) {
   );
 }
 
+/** A flat drawing laid on an upright side; one unit inside is one pixel and y points down from the top-left corner. */
+export function Face({ at, side, children }: { at: Point; side: 'left' | 'right'; children: ReactNode }) {
+  const [x, y] = project(at);
+  return <g transform={`matrix(${COS.toFixed(4)} ${side === 'left' ? 0.5 : -0.5} 0 1 ${x.toFixed(1)} ${y.toFixed(1)})`}>{children}</g>;
+}
+
 /** A cable on the floor with a pulse of data travelling along it. */
-const Cable = ({ path, delay = 0 }: { path: Point[]; delay?: number }) => (
+export const Cable = ({ path, delay = 0 }: { path: Point[]; delay?: number }) => (
   <g>
     <path className="iso-cable" d={line(path)} />
     <path className="iso-pulse" d={line(path)} pathLength={100} style={{ animationDelay: `${delay}s` }} />
   </g>
 );
 
-function Label({ at, children }: { at: Point; children: string }) {
+export function Label({ at, children, tone }: { at: Point; children: string; tone?: 'low' }) {
   const [x, y] = project(at);
   const width = children.length * 8 + 26;
   return (
-    <g className="iso-label" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+    <g className={`iso-label ${tone ? `is-${tone}` : ''}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
       <path d="M0 -36 V0" />
       <rect x={-width / 2} y="-66" width={width} height="30" rx="15" />
       <text y="-46" textAnchor="middle">{children}</text>
@@ -131,7 +137,7 @@ function Label({ at, children }: { at: Point; children: string }) {
   );
 }
 
-function Scene({ viewBox, label, children }: { viewBox: string; label?: string; children: ReactNode }) {
+export function Scene({ viewBox, label, children }: { viewBox: string; label?: string; children: ReactNode }) {
   return <svg className="iso" viewBox={viewBox} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>{children}</svg>;
 }
 
